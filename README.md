@@ -1,16 +1,34 @@
-# React + Vite
+# CampusBites
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+CampusBites adalah website direktori tempat makan yang menyediakan layanan delivery di sekitar Telkom University Bandung. Website ini dibuat untuk membantu mahasiswa menemukan informasi makanan dan kontak penjual dengan lebih mudah.
 
-Currently, two official plugins are available:
+## Fitur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Menampilkan daftar tempat makan.
+- Pencarian tempat makan dan menu.
+- Filter berdasarkan kategori makanan.
+- Pemesanan melalui WhatsApp jika kontak tersedia.
+- Form rekomendasi tempat makan.
+- Tampilan responsive.
 
-## React Compiler
+## menggynakan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React JS
+- JavaScript
+- HTML
+- CSS
+- Vite
 
-## Expanding the ESLint configuration
+## Component
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Header
+- VendorCard
+- VendorList
+- VendorForm
+- VendorSummary
+
+## Cara Menjalankan
+
+1. Jalankan `npm install`.
+2. Jalankan `npm run dev`.
+3. Buka http://localhost:5173 pada browser.
