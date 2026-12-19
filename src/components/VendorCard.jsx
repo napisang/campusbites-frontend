@@ -2,13 +2,17 @@
 function VendorCard({ vendor }) {
   return (
     <div className="vendor-card">
-      <img
-        src={vendor.image}
-        alt={vendor.name}
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
-        }}
-      />
+<img
+  src={vendor.image}
+  alt={vendor.name}
+  loading="lazy"
+  width="400"
+  height="200"
+  onError={(e) => {
+    e.currentTarget.style.visibility = "hidden";
+  }}
+/>
+
 
       <div className="vendor-info">
         <span className="category">

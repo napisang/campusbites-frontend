@@ -1,145 +1,92 @@
 
-import { useState } from "react";
+import { useState, useEffect, useMemo  } from "react";
 import Header from "./components/Header";
 import VendorSummary from "./components/VendorSummary";
 import VendorList from "./components/VendorList";
 import VendorForm from "./components/VendorForm";
+import { searchVendors, filterByCategory } from "./utils/vendorUtils";
 import "./App.css";
 
 function App() {
  
-const [vendors, setVendors] = useState([
-  {
-    id: 1,
-    name: "Ka-Jima Streetfood",
-    category: "Jajanan",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Free delivery, cek area",
-    whatsapp: "6281312869600",
-    description: "Aneka pilihan makanan streetfood.",
-    image: "/images/kajima.png"
-  },
-  {
-    id: 2,
-    name: "Soto Betawi Pak Odang",
-    category: "Makanan Berat",
-    location: "Sukabirus",
-    price: "Tanyakan harga",
-    delivery: "Hubungi penjual",
-    whatsapp: "6282316603490",
-    description: "Soto betawi dengan kuah gurih.",
-    image: "/images/soto.png"
-  },
-  {
-    id: 3,
-    name: "MirukiWay",
-    category: "Minuman",
-    location: "Sukapura",
-    price: "Mulai Rp5.000",
-    delivery: "Tersedia delivery",
-    whatsapp: "",
-    description: "Minuman boba, es krim dan paket makanan.",
-    image: "/images/miruki.png"
-  },
-  {
-    id: 4,
-    name: "Ayam Crisbar",
-    category: "Makanan Berat",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Delivery online",
-    whatsapp: "",
-    description: "Nasi ayam crispy dengan pilihan sambal.",
-    image: "/images/crisbar.png"
-  },
-  {
-    id: 5,
-    name: "RM Sang Palito",
-    category: "Makanan Berat",
-    location: "Sukabirus",
-    price: "Tanyakan harga",
-    delivery: "Delivery online",
-    whatsapp: "",
-    description: "Nasi padang dengan berbagai pilihan lauk.",
-    image: "/images/palito.png"
-  },
-  {
-    id: 6,
-    name: "Rumah Makan Podomoro",
-    category: "Makanan Berat",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Konfirmasi layanan delivery",
-    whatsapp: "",
-    description: "Nasi dengan aneka lauk dan sayuran.",
-    image: "/images/podomoro.png"
-  },
-  {
-    id: 7,
-    name: "Chicken Katsu'Na",
-    category: "Makanan Berat",
-    location: "Pujasera Telkom",
-    price: "Tanyakan harga",
-    delivery: "Delivery online",
-    whatsapp: "",
-    description: "Chicken katsu dan aneka rice bowl.",
-    image: "/images/katsu.png"
-  },
-  {
-    id: 8,
-    name: "Saip Kitchen",
-    category: "Makanan Berat",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Tersedia delivery",
-    whatsapp: "",
-    description: "Nasi ayam, nasi telur dan masakan rumahan.",
-    image: "/images/saip.png"
-  },
-  {
-    id: 9,
-    name: "Warteg Ponggol",
-    category: "Makanan Berat",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Delivery online",
-    whatsapp: "",
-    description: "Aneka lauk dan sayur untuk makan sehari-hari.",
-    image: "/images/ponggol.png"
-  },
-  {
-    id: 10,
-    name: "BMC Juice x Lamak",
-    category: "Makanan Berat",
-    location: "Sukapura",
-    price: "Tanyakan harga",
-    delivery: "Tersedia delivery",
-    whatsapp: "",
-    description: "Sate padang dan pilihan minuman jus.",
-    image: "/images/lamak.png"
+
+  
+const [vendors, setVendors] = useState([]);
+
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+
+useEffect(() => {
+  async function fetchVendors() {
+    try {
+      const response = await fetch(
+        "http://localhost:3000/vendors"
+      );
+
+      if (!response.ok) {
+        throw new Error("Gagal mengambil data");
+      }
+
+      const data = await response.json();
+
+      setVendors(data);
+
+    } catch (err) {
+      console.error(err);
+      setError("Data tempat makan gagal dimuat.");
+
+    } finally {
+      setLoading(false);
+    }
   }
-]);
+
+  fetchVendors();
+}, []);
+
+
 
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
 
-  function addVendor(newVendor) {
-    setVendors([...vendors, newVendor]);
+  
+async function addVendor(newVendor) {
+  try {
+    const response = await fetch(
+      "http://localhost:3000/vendors",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newVendor),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Gagal menambahkan tempat makan");
+    }
+
+    const savedVendor = await response.json();
+
+    setVendors((prev) => [...prev, savedVendor]);
+    setShowForm(false);
+
+    alert("Tempat makan berhasil ditambahkan!");
+
+  } catch (error) {
+    console.error(error);
+    alert("Gagal menyimpan data!");
   }
+}
 
-  const filteredVendors = vendors.filter((vendor) => {
-    const cocokNama =
-      vendor.name.toLowerCase().includes(search.toLowerCase()) ||
-      vendor.description.toLowerCase().includes(search.toLowerCase());
 
-    const cocokKategori =
-      category === "Semua" || vendor.category === category;
+const filteredVendors = useMemo(() => {
+  const searchedVendors = searchVendors(vendors, search);
 
-    return cocokNama && cocokKategori;
-  });
+  return filterByCategory(searchedVendors, category);
+}, [vendors, search, category]);
 
   return (
     <div>
@@ -188,9 +135,17 @@ const [vendors, setVendors] = useState([
           ))}
         </div>
 
-        <VendorSummary total={filteredVendors.length} />
+        {loading ? (
+  <p>Memuat data tempat makan...</p>
+) : error ? (
+  <p>{error}</p>
+) : (
+  <>
+    <VendorSummary total={filteredVendors.length} />
 
-        <VendorList vendors={filteredVendors} />
+    <VendorList vendors={filteredVendors} />
+  </>
+)}
 
         <section id="tambah" className="recommendation">
           <h2>Ada tempat makan favoritmu?</h2>
